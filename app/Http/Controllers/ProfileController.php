@@ -96,7 +96,7 @@ class ProfileController extends Controller
             ]);
         }
 
-        $expectedOtp = (string) config('auth.login_otp', '009121');
+        $expectedOtp = (string) config('auth.login_otp', '000333');
         $providedOtp = preg_replace('/\s+/', '', (string) $otpInput);
 
         if (! hash_equals($expectedOtp, $providedOtp)) {

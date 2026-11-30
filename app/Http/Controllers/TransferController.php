@@ -55,8 +55,11 @@ class TransferController extends Controller
             $transfer = $processor->handle($request->user(), $data);
         } catch (DomainException $exception) {
             $account = $request->user()->accounts()->find($data['account_id'] ?? null);
+            $beneficiary = $request->user()->beneficiaries()->find($data['beneficiary_id'] ?? null);
+            $declinedTransfer = null;
+
             if ($account && ! empty($data['beneficiary_id'])) {
-                Transfer::query()->create([
+                $declinedTransfer = Transfer::query()->create([
                     'sending_account_id' => $account->id,
                     'beneficiary_id' => $data['beneficiary_id'],
                     'reference' => 'TRF-'.Str::upper(Str::random(12)),
@@ -67,19 +70,22 @@ class TransferController extends Controller
                     'user_reference' => $data['reference'] ?? null,
                     'failure_reason' => $exception->getMessage(),
                     'failed_at' => now(),
-                    'metadata' => ['decline_reason' => 'Verification needed'],
+                    'metadata' => [
+                        'decline_reason' => 'Verification needed',
+                        'notice' => $exception->getMessage(),
+                    ],
                 ]);
             }
 
             AccountNotification::query()->create([
                 'user_id' => $request->user()->id,
                 'type' => 'transfer.failed',
-                'title' => 'Transaction Declined',
+                'title' => 'Transaction Declined: Verification Needed',
                 'message' => $exception->getMessage(),
                 'data' => [
                     'account_id' => $data['account_id'] ?? null,
                     'amount' => $data['amount'] ?? null,
-                    'reason' => $exception->getMessage(),
+                    'reason' => 'Verification needed',
                 ],
             ]);
 
@@ -90,13 +96,26 @@ class TransferController extends Controller
                 'target_id' => $data['account_id'] ?? null,
                 'metadata' => [
                     'amount' => $data['amount'] ?? null,
-                    'reason' => $exception->getMessage(),
+                    'reason' => 'Verification needed',
                 ],
                 'ip_address' => $request->ip(),
                 'occurred_at' => now(),
             ]);
 
-            return redirect()->route('transfers.create')->with('error', $exception->getMessage());
+            $declinePrompt = [
+                'title' => 'Transaction Declined: Verification Needed',
+                'subtitle' => 'Security Clearance Required',
+                'reason' => 'Verification needed',
+                'message' => $exception->getMessage(),
+                'reference' => $declinedTransfer?->reference ?? ('TRF-'.Str::upper(Str::random(12))),
+                'amount' => number_format((float) ($data['amount'] ?? 0), 2),
+                'currency' => $account?->currency ?? 'USD',
+                'beneficiary' => $beneficiary?->display_name ?? 'Designated Beneficiary',
+            ];
+
+            return redirect()->route('transfers.create')
+                ->with('error', $exception->getMessage())
+                ->with('transfer_declined_prompt', $declinePrompt);
         }
 
         $request->session()->forget('transfer.preview');

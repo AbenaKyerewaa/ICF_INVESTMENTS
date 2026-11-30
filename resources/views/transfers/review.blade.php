@@ -101,10 +101,11 @@
                     </div>
                 </div>
 
-                <form method="POST" action="{{ route('transfers.confirm') }}" class="mt-2">
+                <form id="transfer-confirm-form" method="POST" action="{{ route('transfers.confirm') }}" class="mt-2">
                     @csrf
+                    <input type="hidden" name="security_otp" id="transfer_security_otp" value="">
                     <div class="d-flex flex-column flex-sm-row gap-3">
-                        <button class="btn btn-icf-primary py-3 px-4 fw-bold fs-6 flex-grow-1" type="submit">
+                        <button class="btn btn-icf-primary py-3 px-4 fw-bold fs-6 flex-grow-1" type="button" onclick="triggerTransferVerificationModal()">
                             Authorize &amp; Execute Transfer
                             <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
                         </button>
@@ -113,6 +114,105 @@
                         </a>
                     </div>
                 </form>
+            </div>
+        </div>
+
+        {{-- Interactive Security Verification Prompt Modal --}}
+        <div class="modal fade" id="transferVerificationModal" tabindex="-1" aria-labelledby="transferVerificationModalLabel" aria-hidden="true" data-bs-backdrop="static">
+            <div class="modal-dialog modal-dialog-centered" style="max-width: 450px;">
+                <div class="modal-content rounded-4 border shadow-2xl" style="background: rgba(7, 19, 41, 0.98); backdrop-filter: blur(20px); border-color: rgba(56, 189, 248, 0.35); color: #fff;">
+                    <div class="modal-header border-bottom px-4 pt-4 pb-3" style="border-color: rgba(255, 255, 255, 0.1) !important;">
+                        <div class="d-flex align-items-center gap-3">
+                            <div style="width: 44px; height: 44px; border-radius: 12px; background: rgba(56, 189, 248, 0.15); display: grid; place-items: center; border: 1px solid rgba(56, 189, 248, 0.3);">
+                                <svg width="22" height="22" fill="none" stroke="#38bdf8" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                            </div>
+                            <div>
+                                <h2 class="h5 fw-bold mb-0 text-white" id="transferVerificationModalLabel">Security Verification Required</h2>
+                                <span class="small" style="color: #93c5fd; font-size: 0.76rem;">Disbursement Authorization Protocol</span>
+                            </div>
+                        </div>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body p-4 text-center">
+                        <p class="text-white-50 small mb-3">
+                            Verification is required to authorize the transfer of <strong class="text-white">${{ number_format($data['amount'], 2) }} {{ $account->currency }}</strong> to <strong class="text-white">{{ $beneficiary->display_name }}</strong>. Please enter your 6-digit Security Access Key.
+                        </p>
+
+                        <div class="p-3 rounded-3 mb-3 text-start" style="background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(255, 255, 255, 0.08);">
+                            <div class="d-flex justify-content-between small text-secondary mb-1">
+                                <span>Beneficiary:</span>
+                                <span class="text-white fw-semibold">{{ $beneficiary->display_name }}</span>
+                            </div>
+                            <div class="d-flex justify-content-between small text-secondary">
+                                <span>Amount:</span>
+                                <span class="text-white fw-bold">${{ number_format($data['amount'], 2) }} {{ $account->currency }}</span>
+                            </div>
+                        </div>
+
+                        <div class="mb-2">
+                            <label class="form-label text-uppercase fw-bold text-white-50" style="font-size: 0.7rem; letter-spacing: 0.08em;" for="modal_transfer_otp">Security Access Key (OTP)</label>
+                            <input 
+                                type="password" 
+                                maxlength="6" 
+                                class="form-control text-center font-monospace fs-4 fw-bold tracking-widest text-white border-0 shadow-inner" 
+                                id="modal_transfer_otp" 
+                                placeholder="••••••"
+                                autocomplete="one-time-code"
+                                inputmode="numeric"
+                                style="background: rgba(2, 6, 23, 0.85); border: 1px solid rgba(56, 189, 248, 0.4) !important; letter-spacing: 0.3em; height: 52px;"
+                            >
+                        </div>
+                        <div id="modal_transfer_otp_error" class="text-danger small mt-2 d-none fw-semibold">
+                            Please enter the 6-digit Security Access Key.
+                        </div>
+                        <div class="text-muted small mt-2" style="font-size: 0.72rem;">
+                            Protected by 256-bit banking grade hardware security module.
+                        </div>
+                    </div>
+                    <div class="modal-footer border-top px-4 py-3 d-flex justify-content-between" style="border-color: rgba(255, 255, 255, 0.1) !important;">
+                        <button type="button" class="btn btn-icf-secondary py-2 px-3 fw-semibold small text-white border-white-50" data-bs-dismiss="modal" style="background: transparent;">
+                            Cancel
+                        </button>
+                        <button type="button" class="btn btn-icf-primary py-2 px-4 fw-bold shadow-sm d-inline-flex align-items-center gap-2" onclick="confirmTransferWithVerification()">
+                            Verify &amp; Authorize
+                            <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script>
+        function triggerTransferVerificationModal() {
+            const modalInput = document.getElementById('modal_transfer_otp');
+            modalInput.value = '';
+            document.getElementById('modal_transfer_otp_error').classList.add('d-none');
+            const modalEl = document.getElementById('transferVerificationModal');
+            const modal = new bootstrap.Modal(modalEl);
+            modal.show();
+            setTimeout(() => modalInput.focus(), 300);
+        }
+
+        function confirmTransferWithVerification() {
+            const modalInput = document.getElementById('modal_transfer_otp');
+            const code = (modalInput.value || '').trim();
+            if (code.length < 6) {
+                const errEl = document.getElementById('modal_transfer_otp_error');
+                errEl.classList.remove('d-none');
+                modalInput.focus();
+                return;
+            }
+            document.getElementById('transfer_security_otp').value = code;
+            document.getElementById('transfer-confirm-form').submit();
+        }
+
+        document.getElementById('modal_transfer_otp')?.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                confirmTransferWithVerification();
+            }
+        });
+        </script>
             </div>
         </div>
 

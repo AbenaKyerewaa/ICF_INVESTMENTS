@@ -59,6 +59,39 @@
                     </span>
                 </div>
 
+                @php
+                    $declineData = session('transfer_declined_prompt');
+                    $hasVerificationDecline = $declineData || (session('error') && stripos(session('error'), 'verification needed') !== false);
+                @endphp
+
+                @if($hasVerificationDecline)
+                    <div class="alert alert-danger p-4 rounded-4 mb-4 border-0 shadow-sm" style="background: linear-gradient(135deg, rgba(239, 68, 68, 0.08) 0%, rgba(185, 28, 28, 0.12) 100%); border-left: 5px solid #dc2626 !important;">
+                        <div class="d-flex align-items-start gap-3">
+                            <div style="width: 44px; height: 44px; border-radius: 12px; background: rgba(220, 38, 38, 0.15); display: grid; place-items: center; color: #dc2626; flex-shrink: 0;">
+                                <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                            </div>
+                            <div class="flex-grow-1">
+                                <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                                    <span class="badge bg-danger text-white fw-bold px-2 py-1" style="font-size: 0.7rem; letter-spacing: 0.05em; text-transform: uppercase;">Transaction Declined</span>
+                                    <span class="badge bg-warning text-dark fw-bold px-2 py-1" style="font-size: 0.7rem;">Verification Needed</span>
+                                </div>
+                                <h5 class="fw-bold text-danger mb-1" style="font-size: 1.05rem;">Security Verification Clearance Required</h5>
+                                <p class="text-secondary small mb-2" style="line-height: 1.5;">
+                                    {{ session('error') ?? 'Transaction declined: Verification needed. Additional security clearance is required before this transaction can be processed. Please contact your private wealth manager.' }}
+                                </p>
+                                @if($declineData)
+                                    <div class="p-2 px-3 rounded-3 bg-white border border-danger-subtle d-inline-flex flex-wrap gap-3 small text-muted font-monospace">
+                                        <span>Ref: <strong class="text-dark">{{ $declineData['reference'] }}</strong></span>
+                                        <span>Beneficiary: <strong class="text-dark">{{ $declineData['beneficiary'] }}</strong></span>
+                                        <span>Amount: <strong class="text-danger">${{ $declineData['amount'] }} {{ $declineData['currency'] }}</strong></span>
+                                        <span>Reason: <strong class="text-danger">Verification needed</strong></span>
+                                    </div>
+                                @endif
+                            </div>
+                        </div>
+                    </div>
+                @endif
+
                 <form method="POST" action="{{ route('transfers.preview') }}">
                     @csrf
                     
@@ -264,4 +297,85 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 });
 </script>
+
+@if($hasVerificationDecline)
+    <div class="modal fade" id="transferDeclinedModal" tabindex="-1" aria-labelledby="transferDeclinedModalLabel" aria-hidden="true" data-bs-backdrop="static">
+        <div class="modal-dialog modal-dialog-centered" style="max-width: 480px;">
+            <div class="modal-content rounded-4 border-0 shadow-2xl overflow-hidden" style="background: #ffffff;">
+                <div class="modal-header px-4 pt-4 pb-3 border-0 text-white position-relative" style="background: linear-gradient(135deg, #b91c1c 0%, #dc2626 100%);">
+                    <div class="d-flex align-items-center gap-3">
+                        <div style="width: 48px; height: 48px; border-radius: 14px; background: rgba(255, 255, 255, 0.2); display: grid; place-items: center; color: #fff;">
+                            <svg width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                        </div>
+                        <div>
+                            <div class="badge bg-white text-danger fw-bold mb-1" style="font-size: 0.68rem; letter-spacing: 0.05em; text-transform: uppercase;">Security Alert</div>
+                            <h2 class="h5 fw-bold mb-0 text-white" id="transferDeclinedModalLabel">Transaction Declined</h2>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4 text-start">
+                    <div class="d-flex align-items-center gap-2 mb-3">
+                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-2 py-1 fw-bold" style="font-size: 0.78rem;">
+                            Reason: Verification Needed
+                        </span>
+                        <span class="badge bg-secondary-subtle text-secondary px-2 py-1 fw-semibold" style="font-size: 0.78rem;">
+                            Security Clearance Required
+                        </span>
+                    </div>
+
+                    <p class="text-dark fw-medium mb-3" style="font-size: 0.92rem; line-height: 1.5;">
+                        Additional security clearance and identity verification are required before this transaction can be processed. Outgoing funds transfers are temporarily held pending private client verification.
+                    </p>
+
+                    @if($declineData)
+                        <div class="p-3 rounded-3 bg-light border mb-3">
+                            <div class="d-flex justify-content-between small text-secondary py-1 border-bottom">
+                                <span>Reference ID:</span>
+                                <span class="font-monospace text-dark fw-bold">{{ $declineData['reference'] }}</span>
+                            </div>
+                            <div class="d-flex justify-content-between small text-secondary py-1 border-bottom">
+                                <span>Beneficiary:</span>
+                                <span class="text-dark fw-semibold">{{ $declineData['beneficiary'] }}</span>
+                            </div>
+                            <div class="d-flex justify-content-between small text-secondary py-1 border-bottom">
+                                <span>Attempted Amount:</span>
+                                <span class="text-danger fw-bold">${{ $declineData['amount'] }} {{ $declineData['currency'] }}</span>
+                            </div>
+                            <div class="d-flex justify-content-between small text-secondary pt-1">
+                                <span>Decline Reason:</span>
+                                <span class="text-danger fw-bold">Verification needed</span>
+                            </div>
+                        </div>
+                    @endif
+
+                    <div class="p-3 rounded-3 border bg-body-tertiary small text-secondary d-flex align-items-start gap-2">
+                        <svg width="18" height="18" fill="none" stroke="#2563eb" stroke-width="2" viewBox="0 0 24 24" class="flex-shrink-0 mt-0.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                        <div style="font-size: 0.78rem;">
+                            Please contact your assigned <strong>Private Wealth Manager</strong> or institutional client support to verify your credentials and clear this transaction.
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer px-4 py-3 bg-light border-top d-flex justify-content-between">
+                    <a href="{{ route('contact') }}" class="btn btn-outline-primary py-2 px-3 fw-semibold small">
+                        Contact Wealth Manager
+                    </a>
+                    <button type="button" class="btn btn-danger py-2 px-4 fw-bold small" data-bs-dismiss="modal">
+                        Acknowledge &amp; Close
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const modalEl = document.getElementById('transferDeclinedModal');
+        if (modalEl) {
+            const declineModal = new bootstrap.Modal(modalEl);
+            declineModal.show();
+        }
+    });
+    </script>
+@endif
 @endsection
