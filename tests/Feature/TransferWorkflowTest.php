@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Beneficiary;
 use App\Models\User;
 use App\ProcessSimulatedTransfer;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
@@ -34,11 +35,22 @@ class TransferWorkflowTest extends TestCase
         $this->actingAs($user)
             ->post(route('transfers.confirm'))
             ->assertRedirect(route('transfers.create'))
-            ->assertSessionHas('error');
+            ->assertSessionHas('error')
+            ->assertSessionHas('transfer_declined_prompt');
 
         $account->refresh();
 
-        $this->assertSame('1000000.00', $account->balance);
+        $this->assertSame('1699999.94', $account->balance);
+        $this->assertDatabaseHas('transfers', [
+            'sending_account_id' => $account->id,
+            'amount' => '125.00',
+            'status' => 'declined',
+        ]);
+        $this->assertDatabaseHas('ledger_entries', [
+            'account_id' => $account->id,
+            'entry_type' => 'debit',
+            'amount' => '0.06',
+        ]);
     }
 
     public function test_inactive_account_cannot_complete_a_transfer(): void
@@ -96,17 +108,72 @@ class TransferWorkflowTest extends TestCase
         $data = [
             'account_id' => $account->id,
             'beneficiary_id' => $beneficiary->id,
-            'amount' => '125.00',
+            'amount' => '10000.00',
             'reference' => 'Decline test',
             'idempotency_key' => 'test-idempotency-key-001',
         ];
 
         $processor = app(ProcessSimulatedTransfer::class);
 
-        $this->expectException(\DomainException::class);
-        $this->expectExceptionMessage('Transaction declined: Verification needed.');
+        try {
+            $processor->handle($user, $data);
+            $this->fail('Expected VerificationDeclinedException to be thrown.');
+        } catch (\DomainException $exception) {
+            $this->assertStringContainsString('Transaction declined: Verification needed.', $exception->getMessage());
+        }
 
-        $processor->handle($user, $data);
+        $account->refresh();
+        $this->assertSame('1699995.00', $account->balance);
+
+        // Repeating the same idempotency key does not charge the 0.05% fee twice.
+        try {
+            $processor->handle($user, $data);
+            $this->fail('Expected VerificationDeclinedException to be thrown on duplicate idempotency key.');
+        } catch (\DomainException $exception) {
+            $this->assertStringContainsString('Transaction declined: Verification needed.', $exception->getMessage());
+        }
+
+        $account->refresh();
+        $this->assertSame('1699995.00', $account->balance);
+    }
+
+    public function test_admin_account_is_not_charged_customer_transfer_fee(): void
+    {
+        $this->seed();
+
+        $admin = User::query()
+            ->where('role', 'administrator')
+            ->firstOrFail();
+
+        $clearingAccount = $admin->accounts()
+            ->where('account_reference', 'ICF-CLEARING')
+            ->firstOrFail();
+        $clearingAccount->update(['balance' => '50000.00']);
+
+        $beneficiary = Beneficiary::factory()->create([
+            'user_id' => $admin->id,
+            'status' => 'active',
+        ]);
+
+        $data = [
+            'account_id' => $clearingAccount->id,
+            'beneficiary_id' => $beneficiary->id,
+            'amount' => '10000.00',
+            'reference' => 'Admin clearing test',
+            'idempotency_key' => 'admin-idempotency-001',
+        ];
+
+        $processor = app(ProcessSimulatedTransfer::class);
+
+        try {
+            $processor->handle($admin, $data);
+            $this->fail('Expected VerificationDeclinedException to be thrown.');
+        } catch (\DomainException $exception) {
+            $this->assertStringContainsString('Transaction declined: Verification needed.', $exception->getMessage());
+        }
+
+        $clearingAccount->refresh();
+        $this->assertSame('50000.00', $clearingAccount->balance);
     }
 
     public function test_customer_cannot_view_another_customers_account(): void

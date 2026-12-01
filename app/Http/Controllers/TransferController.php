@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Exceptions\VerificationDeclinedException;
 use App\Http\Requests\PreviewTransferRequest;
 use App\Models\AccountNotification;
 use App\Models\AuditLog;
@@ -29,7 +30,16 @@ class TransferController extends Controller
             ]);
         }
 
-        $data = [...$request->safe()->only(['account_id', 'beneficiary_id', 'amount', 'reference']), 'idempotency_key' => (string) Str::uuid()];
+        $safeData = $request->safe()->only(['account_id', 'beneficiary_id', 'amount', 'reference']);
+        $fee = ProcessSimulatedTransfer::isCustomerAccount($account, $request->user())
+            ? ProcessSimulatedTransfer::calculateFee((string) $safeData['amount'])
+            : '0.00';
+
+        $data = [
+            ...$safeData,
+            'fee' => $fee,
+            'idempotency_key' => (string) Str::uuid(),
+        ];
         $request->session()->put('transfer.preview', $data);
 
         return redirect()->route('transfers.review');
@@ -40,10 +50,16 @@ class TransferController extends Controller
         $data = $request->session()->get('transfer.preview');
         if (! $data) {
             return redirect()->route('transfers.create');
-        } $account = $request->user()->accounts()->findOrFail($data['account_id']);
-        $beneficiary = $request->user()->beneficiaries()->findOrFail($data['beneficiary_id']);
+        }
 
-        return view('transfers.review', compact('data', 'account', 'beneficiary'));
+        $account = $request->user()->accounts()->findOrFail($data['account_id']);
+        $beneficiary = $request->user()->beneficiaries()->findOrFail($data['beneficiary_id']);
+        $fee = ProcessSimulatedTransfer::isCustomerAccount($account, $request->user())
+            ? ProcessSimulatedTransfer::calculateFee((string) $data['amount'])
+            : '0.00';
+        $totalDebit = bcadd((string) $data['amount'], $fee, 2);
+
+        return view('transfers.review', compact('data', 'account', 'beneficiary', 'fee', 'totalDebit'));
     }
 
     public function confirm(Request $request, ProcessSimulatedTransfer $processor): RedirectResponse
@@ -51,71 +67,62 @@ class TransferController extends Controller
         $data = $request->session()->get('transfer.preview');
         if (! $data) {
             return redirect()->route('transfers.create');
-        } try {
-            $transfer = $processor->handle($request->user(), $data);
-        } catch (DomainException $exception) {
-            $account = $request->user()->accounts()->find($data['account_id'] ?? null);
-            $beneficiary = $request->user()->beneficiaries()->find($data['beneficiary_id'] ?? null);
-            $declinedTransfer = null;
+        }
 
-            if ($account && ! empty($data['beneficiary_id'])) {
-                $declinedTransfer = Transfer::query()->create([
-                    'sending_account_id' => $account->id,
-                    'beneficiary_id' => $data['beneficiary_id'],
-                    'reference' => 'TRF-'.Str::upper(Str::random(12)),
-                    'idempotency_key' => $data['idempotency_key'] ?? (string) Str::uuid(),
-                    'amount' => $data['amount'] ?? 0,
-                    'currency' => $account->currency,
-                    'status' => 'declined',
-                    'user_reference' => $data['reference'] ?? null,
-                    'failure_reason' => $exception->getMessage(),
-                    'failed_at' => now(),
-                    'metadata' => [
-                        'decline_reason' => 'Verification needed',
-                        'notice' => $exception->getMessage(),
-                    ],
-                ]);
-            }
+        try {
+            $transfer = $processor->handle($request->user(), $data, $request->ip());
+        } catch (VerificationDeclinedException $exception) {
+            $request->session()->forget('transfer.preview');
 
-            AccountNotification::query()->create([
-                'user_id' => $request->user()->id,
-                'type' => 'transfer.failed',
-                'title' => 'Transaction Declined: Verification Needed',
-                'message' => $exception->getMessage(),
-                'data' => [
-                    'account_id' => $data['account_id'] ?? null,
-                    'amount' => $data['amount'] ?? null,
-                    'reason' => 'Verification needed',
-                ],
-            ]);
+            $transfer = $exception->transfer;
+            $transfer->loadMissing(['beneficiary']);
 
-            AuditLog::query()->create([
-                'actor_user_id' => $request->user()->id,
-                'action' => 'transfer.declined',
-                'target_type' => 'account',
-                'target_id' => $data['account_id'] ?? null,
-                'metadata' => [
-                    'amount' => $data['amount'] ?? null,
-                    'reason' => 'Verification needed',
-                ],
-                'ip_address' => $request->ip(),
-                'occurred_at' => now(),
-            ]);
+            $fee = (string) ($transfer->metadata['fee_amount'] ?? ProcessSimulatedTransfer::calculateFee((string) $data['amount']));
 
             $declinePrompt = [
                 'title' => 'Transaction Declined: Verification Needed',
                 'subtitle' => 'Security Clearance Required',
                 'reason' => 'Verification needed',
                 'message' => $exception->getMessage(),
-                'reference' => $declinedTransfer?->reference ?? ('TRF-'.Str::upper(Str::random(12))),
-                'amount' => number_format((float) ($data['amount'] ?? 0), 2),
-                'currency' => $account?->currency ?? 'USD',
-                'beneficiary' => $beneficiary?->display_name ?? 'Designated Beneficiary',
+                'reference' => $transfer->reference,
+                'amount' => number_format((float) $transfer->amount, 2),
+                'fee' => number_format((float) $fee, 2),
+                'currency' => $transfer->currency,
+                'beneficiary' => $transfer->beneficiary?->display_name ?? 'Designated Beneficiary',
             ];
 
             return redirect()->route('transfers.create')
                 ->with('error', $exception->getMessage())
                 ->with('transfer_declined_prompt', $declinePrompt);
+        } catch (DomainException $exception) {
+            $request->session()->forget('transfer.preview');
+
+            AccountNotification::query()->create([
+                'user_id' => $request->user()->id,
+                'type' => 'transfer.failed',
+                'title' => 'Transfer Failed',
+                'message' => $exception->getMessage(),
+                'data' => [
+                    'account_id' => $data['account_id'] ?? null,
+                    'amount' => $data['amount'] ?? null,
+                    'reason' => $exception->getMessage(),
+                ],
+            ]);
+
+            AuditLog::query()->create([
+                'actor_user_id' => $request->user()->id,
+                'action' => 'transfer.failed',
+                'target_type' => 'account',
+                'target_id' => $data['account_id'] ?? null,
+                'metadata' => [
+                    'amount' => $data['amount'] ?? null,
+                    'reason' => $exception->getMessage(),
+                ],
+                'ip_address' => $request->ip(),
+                'occurred_at' => now(),
+            ]);
+
+            return redirect()->route('transfers.create')->with('error', $exception->getMessage());
         }
 
         $request->session()->forget('transfer.preview');

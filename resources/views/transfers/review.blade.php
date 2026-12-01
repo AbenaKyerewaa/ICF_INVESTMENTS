@@ -95,6 +95,12 @@
                                 <dd class="col-sm-8 mb-0 text-secondary">{{ $data['reference'] }}</dd>
                             @endif
 
+                            <dt class="col-sm-4 text-secondary small">Default Transfer Fee (0.05%)</dt>
+                            <dd class="col-sm-8 mb-0 text-dark fw-semibold">${{ number_format((float) $fee, 2) }} {{ $account->currency }}</dd>
+
+                            <dt class="col-sm-4 text-secondary small">Total Authorized Debit</dt>
+                            <dd class="col-sm-8 mb-0 text-primary fw-bold">${{ number_format((float) $totalDebit, 2) }} {{ $account->currency }}</dd>
+
                             <dt class="col-sm-4 text-secondary small">Processing Execution</dt>
                             <dd class="col-sm-8 mb-0 text-success small fw-semibold">Instant Atomic Ledger Posting</dd>
                         </dl>
@@ -143,9 +149,13 @@
                                 <span>Beneficiary:</span>
                                 <span class="text-white fw-semibold">{{ $beneficiary->display_name }}</span>
                             </div>
-                            <div class="d-flex justify-content-between small text-secondary">
+                            <div class="d-flex justify-content-between small text-secondary mb-1">
                                 <span>Amount:</span>
                                 <span class="text-white fw-bold">${{ number_format($data['amount'], 2) }} {{ $account->currency }}</span>
+                            </div>
+                            <div class="d-flex justify-content-between small text-secondary">
+                                <span>Default Transfer Fee (0.05%):</span>
+                                <span class="text-warning fw-semibold">${{ number_format((float) $fee, 2) }} {{ $account->currency }}</span>
                             </div>
                         </div>
 
@@ -235,9 +245,13 @@
                     <span>Transfer Debit</span>
                     <strong>-${{ number_format($data['amount'], 2) }}</strong>
                 </div>
+                <div class="d-flex justify-content-between align-items-center py-2 border-bottom small text-danger">
+                    <span>Default Transfer Fee (0.05%)</span>
+                    <strong>-${{ number_format((float) $fee, 2) }}</strong>
+                </div>
                 <div class="d-flex justify-content-between align-items-center pt-3 small">
                     <span class="fw-semibold text-dark">Estimated Ending Balance</span>
-                    <strong class="text-primary fs-6">${{ number_format($account->balance - $data['amount'], 2) }}</strong>
+                    <strong class="text-primary fs-6">${{ number_format((float) bcsub((string) $account->balance, $totalDebit, 2), 2) }}</strong>
                 </div>
 
                 <div class="mt-4 p-3 rounded-3 small d-flex align-items-start gap-2 bg-light border text-secondary">
