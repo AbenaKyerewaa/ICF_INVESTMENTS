@@ -65,11 +65,16 @@ class TransferWorkflowTest extends TestCase
             'amount' => '125.00',
             'status' => 'declined',
         ]);
-        $this->assertDatabaseHas('ledger_entries', [
+        $this->assertDatabaseMissing('ledger_entries', [
             'account_id' => $account->id,
             'entry_type' => 'debit',
             'amount' => '0.06',
         ]);
+
+        $this->actingAs($user)
+            ->get(route('accounts.show', $account))
+            ->assertOk()
+            ->assertDontSee('Default Transfer Fee');
     }
 
     public function test_inactive_account_cannot_complete_a_transfer(): void

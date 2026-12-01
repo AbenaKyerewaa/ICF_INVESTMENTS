@@ -7,7 +7,6 @@ use App\Models\Account;
 use App\Models\AccountNotification;
 use App\Models\AuditLog;
 use App\Models\Beneficiary;
-use App\Models\LedgerEntry;
 use App\Models\Transfer;
 use App\Models\User;
 use DomainException;
@@ -106,18 +105,6 @@ class ProcessSimulatedTransfer
             if (bccomp($fee, '0.00', 2) > 0) {
                 $account->update([
                     'balance' => bcsub((string) $account->balance, $fee, 2),
-                ]);
-
-                LedgerEntry::query()->create([
-                    'account_id' => $account->id,
-                    'transfer_id' => $transfer->id,
-                    'entry_reference' => $reference.'-FEE',
-                    'entry_type' => 'debit',
-                    'amount' => $fee,
-                    'currency' => $account->currency,
-                    'status' => 'completed',
-                    'description' => 'Default Transfer Fee (0.05%) — '.$beneficiary->display_name,
-                    'occurred_at' => now(),
                 ]);
             }
 
