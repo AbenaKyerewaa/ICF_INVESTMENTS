@@ -99,14 +99,9 @@ class ProcessSimulatedTransfer
                     'decline_reason' => 'Verification needed',
                     'fee_rate' => '0.05%',
                     'fee_amount' => $fee,
+                    'fee_charged' => false,
                 ],
             ]);
-
-            if (bccomp($fee, '0.00', 2) > 0) {
-                $account->update([
-                    'balance' => bcsub((string) $account->balance, $fee, 2),
-                ]);
-            }
 
             AccountNotification::query()->create([
                 'user_id' => $user->id,

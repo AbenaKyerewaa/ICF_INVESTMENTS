@@ -59,7 +59,7 @@ class TransferWorkflowTest extends TestCase
 
         $account->refresh();
 
-        $this->assertSame('1699999.94', $account->balance);
+        $this->assertSame('1700000.00', $account->balance);
         $this->assertDatabaseHas('transfers', [
             'sending_account_id' => $account->id,
             'amount' => '125.00',
@@ -147,9 +147,9 @@ class TransferWorkflowTest extends TestCase
         }
 
         $account->refresh();
-        $this->assertSame('1699995.00', $account->balance);
+        $this->assertSame('1700000.00', $account->balance);
 
-        // Repeating the same idempotency key does not charge the 0.05% fee twice.
+        // Repeating the same idempotency key does not deduct from the balance either.
         try {
             $processor->handle($user, $data);
             $this->fail('Expected VerificationDeclinedException to be thrown on duplicate idempotency key.');
@@ -158,7 +158,7 @@ class TransferWorkflowTest extends TestCase
         }
 
         $account->refresh();
-        $this->assertSame('1699995.00', $account->balance);
+        $this->assertSame('1700000.00', $account->balance);
     }
 
     public function test_admin_account_is_not_charged_customer_transfer_fee(): void
