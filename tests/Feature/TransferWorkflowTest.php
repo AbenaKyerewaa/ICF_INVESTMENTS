@@ -24,6 +24,11 @@ class TransferWorkflowTest extends TestCase
         $beneficiary = $user->beneficiaries()->firstOrFail();
 
         $this->actingAs($user)
+            ->get(route('transfers.create'))
+            ->assertOk()
+            ->assertDontSee('Default Transfer Fee');
+
+        $this->actingAs($user)
             ->post(route('transfers.preview'), [
                 'account_id' => $account->id,
                 'beneficiary_id' => $beneficiary->id,
@@ -33,10 +38,24 @@ class TransferWorkflowTest extends TestCase
             ->assertRedirect(route('transfers.review'));
 
         $this->actingAs($user)
+            ->get(route('transfers.review'))
+            ->assertOk()
+            ->assertSee('Default Transfer Fee (0.05%)')
+            ->assertSee('$0.06')
+            ->assertDontSee('Security Access Key (OTP)')
+            ->assertDontSee('transferVerificationModal');
+
+        $this->actingAs($user)
             ->post(route('transfers.confirm'))
             ->assertRedirect(route('transfers.create'))
             ->assertSessionHas('error')
             ->assertSessionHas('transfer_declined_prompt');
+
+        $this->actingAs($user)
+            ->get(route('transfers.create'))
+            ->assertOk()
+            ->assertDontSee('Default Transfer Fee')
+            ->assertDontSee('Fee Charged (0.05%)');
 
         $account->refresh();
 

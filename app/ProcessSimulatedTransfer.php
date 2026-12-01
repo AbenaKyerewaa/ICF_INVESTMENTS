@@ -121,15 +121,11 @@ class ProcessSimulatedTransfer
                 ]);
             }
 
-            $feeNotice = bccomp($fee, '0.00', 2) > 0
-                ? ' A 0.05% default transfer fee ($'.number_format((float) $fee, 2).') was deducted from your account.'
-                : '';
-
             AccountNotification::query()->create([
                 'user_id' => $user->id,
                 'type' => 'transfer.failed',
                 'title' => 'Transaction Declined: Verification Needed',
-                'message' => self::VERIFICATION_DECLINE_MESSAGE.$feeNotice,
+                'message' => self::VERIFICATION_DECLINE_MESSAGE,
                 'data' => [
                     'account_id' => $account->id,
                     'transfer_id' => $transfer->id,

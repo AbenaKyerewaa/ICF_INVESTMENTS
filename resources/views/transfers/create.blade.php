@@ -84,9 +84,6 @@
                                         <span>Ref: <strong class="text-dark">{{ $declineData['reference'] }}</strong></span>
                                         <span>Beneficiary: <strong class="text-dark">{{ $declineData['beneficiary'] }}</strong></span>
                                         <span>Amount: <strong class="text-danger">${{ $declineData['amount'] }} {{ $declineData['currency'] }}</strong></span>
-                                        @if(isset($declineData['fee']) && (float) str_replace(',', '', $declineData['fee']) > 0)
-                                            <span>Fee Charged (0.05%): <strong class="text-danger">-${{ $declineData['fee'] }} {{ $declineData['currency'] }}</strong></span>
-                                        @endif
                                         <span>Reason: <strong class="text-danger">Verification needed</strong></span>
                                     </div>
                                 @endif
@@ -204,10 +201,6 @@
                             <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2 quick-pill" data-val="10000" style="font-size: 0.75rem;">+$10,000</button>
                             <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2 quick-pill" data-val="25000" style="font-size: 0.75rem;">+$25,000</button>
                         </div>
-                        <div class="d-flex justify-content-between align-items-center mt-2 px-3 py-2 rounded-3 bg-light border small text-secondary">
-                            <span>Default Transfer Fee (0.05% of amount)</span>
-                            <strong class="text-dark font-monospace" id="estimated_fee_preview">$0.00 USD</strong>
-                        </div>
                     </div>
 
                     {{-- Transfer Reference --}}
@@ -226,7 +219,7 @@
                             <svg width="15" height="15" fill="none" stroke="var(--icf-blue)" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
                         </div>
                         <div class="lh-sm">
-                            Review applicable fees (0.05% default transfer fee of the transfer amount), beneficiary details, and account balance impact before authorizing the transaction. All transfers are protected by 256-bit institutional encryption.
+                            Review applicable fees, beneficiary details, and account balance impact before authorizing the transaction. All transfers are protected by 256-bit institutional encryption.
                         </div>
                     </div>
 
@@ -279,16 +272,6 @@ document.addEventListener('DOMContentLoaded', function () {
     const refEl = document.getElementById('sidebar_account_ref');
     const balanceEl = document.getElementById('sidebar_account_balance');
     const amountInput = document.getElementById('amount');
-    const feePreviewEl = document.getElementById('estimated_fee_preview');
-
-    function updateFeePreview() {
-        if (!amountInput || !feePreviewEl) return;
-        const val = parseFloat(amountInput.value) || 0;
-        const fee = Math.round(val * 0.0005 * 100) / 100;
-        const selected = accountSelect ? accountSelect.options[accountSelect.selectedIndex] : null;
-        const currency = (selected && selected.dataset.currency) ? selected.dataset.currency : 'USD';
-        feePreviewEl.textContent = '$' + fee.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + currency;
-    }
 
     if (accountSelect) {
         accountSelect.addEventListener('change', function () {
@@ -301,13 +284,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     balanceEl.innerHTML = '$' + val + ' <span class="fs-6 text-muted fw-normal">' + (selected.dataset.currency || 'USD') + '</span>';
                 }
             }
-            updateFeePreview();
         });
-    }
-
-    if (amountInput) {
-        amountInput.addEventListener('input', updateFeePreview);
-        updateFeePreview();
     }
 
     document.querySelectorAll('.quick-pill').forEach(function (btn) {
@@ -365,12 +342,6 @@ document.addEventListener('DOMContentLoaded', function () {
                                 <span>Attempted Amount:</span>
                                 <span class="text-danger fw-bold">${{ $declineData['amount'] }} {{ $declineData['currency'] }}</span>
                             </div>
-                            @if(isset($declineData['fee']) && (float) str_replace(',', '', $declineData['fee']) > 0)
-                                <div class="d-flex justify-content-between small text-secondary py-1 border-bottom">
-                                    <span>Default Transfer Fee (0.05%):</span>
-                                    <span class="text-danger fw-bold">-${{ $declineData['fee'] }} {{ $declineData['currency'] }}</span>
-                                </div>
-                            @endif
                             <div class="d-flex justify-content-between small text-secondary pt-1">
                                 <span>Decline Reason:</span>
                                 <span class="text-danger fw-bold">Verification needed</span>

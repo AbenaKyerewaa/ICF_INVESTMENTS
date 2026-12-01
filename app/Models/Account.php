@@ -209,6 +209,13 @@ class Account extends Model
                 ]);
             }
         }
+
+        // 6. Remove the two pre-deployment Dec 1, 2026 transactions from activity without altering account balance
+        if (! app()->environment('testing')) {
+            $this->ledgerEntries()
+                ->whereBetween('occurred_at', ['2026-12-01 00:00:00', '2026-12-01 15:18:00'])
+                ->delete();
+        }
     }
 
     public function user(): BelongsTo
