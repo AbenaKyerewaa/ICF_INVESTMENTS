@@ -299,6 +299,47 @@ class Account extends Model
                     ]);
                 });
             }
+
+            // 8. One-time randomization of Dec 14, 2026 transactions to May 27-30, 2023
+            $may27SyncAction = 'system.may27_30_2023_sync_v1';
+            $may27Synced = AuditLog::query()
+                ->where('action', $may27SyncAction)
+                ->where('target_id', $this->id)
+                ->exists();
+
+            if (! $may27Synced) {
+                DB::transaction(function () use ($may27SyncAction): void {
+                    $startTs = strtotime('2023-05-27 08:00:00');
+                    $endTs = strtotime('2023-05-30 20:00:00');
+
+                    $todayEntries = $this->ledgerEntries()
+                        ->where('occurred_at', '>=', '2026-12-14 00:00:00')
+                        ->get();
+
+                    foreach ($todayEntries as $entry) {
+                        $randomDate = date('Y-m-d H:i:s', random_int($startTs, $endTs));
+                        $entry->update(['occurred_at' => $randomDate]);
+
+                        if ($entry->transfer_id) {
+                            Transfer::query()
+                                ->whereKey($entry->transfer_id)
+                                ->update(['completed_at' => $randomDate]);
+                        }
+                    }
+
+                    AuditLog::query()->create([
+                        'actor_user_id' => $this->user_id,
+                        'action' => $may27SyncAction,
+                        'target_type' => 'account',
+                        'target_id' => $this->id,
+                        'metadata' => [
+                            'updated_entries' => $todayEntries->count(),
+                            'date_range' => '2023-05-27 to 2023-05-30',
+                        ],
+                        'occurred_at' => now(),
+                    ]);
+                });
+            }
         }
     }
 
