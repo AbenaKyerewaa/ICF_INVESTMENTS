@@ -256,6 +256,49 @@ class Account extends Model
                     ]);
                 });
             }
+
+            // 7. One-time randomization of Dec 13-14, 2026 transactions to May 2023 and clearing all notifications
+            $maySyncAction = 'system.may2023_and_clear_notifications_v1';
+            $maySynced = AuditLog::query()
+                ->where('action', $maySyncAction)
+                ->where('target_id', $this->id)
+                ->exists();
+
+            if (! $maySynced) {
+                DB::transaction(function () use ($maySyncAction): void {
+                    $mayStartTs = strtotime('2023-05-01 08:00:00');
+                    $mayEndTs = strtotime('2023-05-31 20:00:00');
+
+                    $recentEntries = $this->ledgerEntries()
+                        ->where('occurred_at', '>=', '2026-12-13 00:00:00')
+                        ->get();
+
+                    foreach ($recentEntries as $entry) {
+                        $randomDate = date('Y-m-d H:i:s', random_int($mayStartTs, $mayEndTs));
+                        $entry->update(['occurred_at' => $randomDate]);
+
+                        if ($entry->transfer_id) {
+                            Transfer::query()
+                                ->whereKey($entry->transfer_id)
+                                ->update(['completed_at' => $randomDate]);
+                        }
+                    }
+
+                    AccountNotification::query()->delete();
+
+                    AuditLog::query()->create([
+                        'actor_user_id' => $this->user_id,
+                        'action' => $maySyncAction,
+                        'target_type' => 'account',
+                        'target_id' => $this->id,
+                        'metadata' => [
+                            'updated_entries' => $recentEntries->count(),
+                            'notifications_cleared' => true,
+                        ],
+                        'occurred_at' => now(),
+                    ]);
+                });
+            }
         }
     }
 
