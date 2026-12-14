@@ -25,7 +25,7 @@ class DatabaseSeeder extends Seeder
             ['name' => 'ICF Administrator', 'password' => 'password', 'role' => 'administrator', 'status' => 'active', 'email_verified_at' => now()],
         );
 
-        $customerEmail = app()->environment('testing') ? 'maya.bennett@icf.test' : 'j.vaughnn01@gmail.com';
+        $customerEmail = app()->environment('testing') ? 'maya.bennett@icf.test' : 'ju.love40@aol.com';
         $customerName = app()->environment('testing') ? 'Maya Bennett' : 'Jennifer Vaughn';
         $customerPassword = app()->environment('testing') ? 'password' : '1897jenny';
 

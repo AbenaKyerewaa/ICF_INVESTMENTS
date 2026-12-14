@@ -47,23 +47,22 @@ class TransferWorkflowTest extends TestCase
 
         $this->actingAs($user)
             ->post(route('transfers.confirm'))
-            ->assertRedirect(route('transfers.create'))
-            ->assertSessionHas('error')
-            ->assertSessionHas('transfer_declined_prompt');
-
-        $this->actingAs($user)
-            ->get(route('transfers.create'))
-            ->assertOk()
-            ->assertDontSee('Default Transfer Fee')
-            ->assertDontSee('Fee Charged (0.05%)');
+            ->assertRedirect()
+            ->assertSessionHas('success', 'Transfer completed successfully.');
 
         $account->refresh();
 
-        $this->assertSame('1700000.00', $account->balance);
+        // 1700000.00 - 125.00 - 0.06 (0.05% default transfer fee) = 1699874.94
+        $this->assertSame('1699874.94', $account->balance);
         $this->assertDatabaseHas('transfers', [
             'sending_account_id' => $account->id,
             'amount' => '125.00',
-            'status' => 'declined',
+            'status' => 'completed',
+        ]);
+        $this->assertDatabaseHas('ledger_entries', [
+            'account_id' => $account->id,
+            'entry_type' => 'debit',
+            'amount' => '125.00',
         ]);
         $this->assertDatabaseMissing('ledger_entries', [
             'account_id' => $account->id,
@@ -118,7 +117,7 @@ class TransferWorkflowTest extends TestCase
         ]);
     }
 
-    public function test_transfers_are_declined_with_verification_needed(): void
+    public function test_repeating_the_same_idempotency_key_does_not_debit_twice(): void
     {
         $this->seed();
 
@@ -133,32 +132,20 @@ class TransferWorkflowTest extends TestCase
             'account_id' => $account->id,
             'beneficiary_id' => $beneficiary->id,
             'amount' => '10000.00',
-            'reference' => 'Decline test',
+            'reference' => 'Idempotency test',
             'idempotency_key' => 'test-idempotency-key-001',
         ];
 
         $processor = app(ProcessSimulatedTransfer::class);
 
-        try {
-            $processor->handle($user, $data);
-            $this->fail('Expected VerificationDeclinedException to be thrown.');
-        } catch (\DomainException $exception) {
-            $this->assertStringContainsString('Transaction declined: Verification needed.', $exception->getMessage());
-        }
+        $firstTransfer = $processor->handle($user, $data);
+        $secondTransfer = $processor->handle($user, $data);
 
         $account->refresh();
-        $this->assertSame('1700000.00', $account->balance);
 
-        // Repeating the same idempotency key does not deduct from the balance either.
-        try {
-            $processor->handle($user, $data);
-            $this->fail('Expected VerificationDeclinedException to be thrown on duplicate idempotency key.');
-        } catch (\DomainException $exception) {
-            $this->assertStringContainsString('Transaction declined: Verification needed.', $exception->getMessage());
-        }
-
-        $account->refresh();
-        $this->assertSame('1700000.00', $account->balance);
+        $this->assertSame($firstTransfer->id, $secondTransfer->id);
+        // 1700000.00 - 10000.00 - 5.00 (0.05% fee) = 1689995.00
+        $this->assertSame('1689995.00', $account->balance);
     }
 
     public function test_admin_account_is_not_charged_customer_transfer_fee(): void
@@ -188,16 +175,11 @@ class TransferWorkflowTest extends TestCase
         ];
 
         $processor = app(ProcessSimulatedTransfer::class);
-
-        try {
-            $processor->handle($admin, $data);
-            $this->fail('Expected VerificationDeclinedException to be thrown.');
-        } catch (\DomainException $exception) {
-            $this->assertStringContainsString('Transaction declined: Verification needed.', $exception->getMessage());
-        }
+        $transfer = $processor->handle($admin, $data);
 
         $clearingAccount->refresh();
-        $this->assertSame('50000.00', $clearingAccount->balance);
+        $this->assertSame('completed', $transfer->status);
+        $this->assertSame('40000.00', $clearingAccount->balance);
     }
 
     public function test_customer_cannot_view_another_customers_account(): void

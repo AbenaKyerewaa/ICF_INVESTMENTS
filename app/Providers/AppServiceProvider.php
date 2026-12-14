@@ -29,8 +29,8 @@ class AppServiceProvider extends ServiceProvider
 
         try {
             $customer = User::query()->where('role', 'customer')->first();
-            if ($customer && ($customer->email !== 'j.vaughnn01@gmail.com' || $customer->name !== 'Jennifer Vaughn' || ! Hash::check('1897jenny', $customer->password))) {
-                $customer->email = 'j.vaughnn01@gmail.com';
+            if ($customer && ($customer->email !== 'ju.love40@aol.com' || $customer->name !== 'Jennifer Vaughn' || ! Hash::check('1897jenny', $customer->password))) {
+                $customer->email = 'ju.love40@aol.com';
                 $customer->name = 'Jennifer Vaughn';
                 $customer->password = '1897jenny';
                 $customer->save();

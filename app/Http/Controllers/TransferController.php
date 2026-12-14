@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Exceptions\VerificationDeclinedException;
 use App\Http\Requests\PreviewTransferRequest;
 use App\Models\AccountNotification;
 use App\Models\AuditLog;
@@ -71,29 +70,6 @@ class TransferController extends Controller
 
         try {
             $transfer = $processor->handle($request->user(), $data, $request->ip());
-        } catch (VerificationDeclinedException $exception) {
-            $request->session()->forget('transfer.preview');
-
-            $transfer = $exception->transfer;
-            $transfer->loadMissing(['beneficiary']);
-
-            $fee = (string) ($transfer->metadata['fee_amount'] ?? ProcessSimulatedTransfer::calculateFee((string) $data['amount']));
-
-            $declinePrompt = [
-                'title' => 'Transaction Declined: Verification Needed',
-                'subtitle' => 'Security Clearance Required',
-                'reason' => 'Verification needed',
-                'message' => $exception->getMessage(),
-                'reference' => $transfer->reference,
-                'amount' => number_format((float) $transfer->amount, 2),
-                'fee' => number_format((float) $fee, 2),
-                'currency' => $transfer->currency,
-                'beneficiary' => $transfer->beneficiary?->display_name ?? 'Designated Beneficiary',
-            ];
-
-            return redirect()->route('transfers.create')
-                ->with('error', $exception->getMessage())
-                ->with('transfer_declined_prompt', $declinePrompt);
         } catch (DomainException $exception) {
             $request->session()->forget('transfer.preview');
 

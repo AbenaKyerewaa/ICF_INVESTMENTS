@@ -27,58 +27,58 @@ class Account extends Model
     public static function default2024Transactions(): array
     {
         return [
-            ['entry_reference' => 'TRX-20240110-4821', 'entry_type' => 'credit', 'amount' => '450000.00', 'description' => 'Wire Transfer from Alexander Sterling', 'occurred_at' => '2024-02-10 09:15:22'],
-            ['entry_reference' => 'TRX-20240124-4821', 'entry_type' => 'debit',  'amount' => '38500.00',  'description' => 'Transfer to Eleanor Vance', 'occurred_at' => '2024-02-12 14:42:10'],
-            ['entry_reference' => 'TRX-20240208-4821', 'entry_type' => 'credit', 'amount' => '275000.00', 'description' => 'Capital Remittance from Marcus Thorne', 'occurred_at' => '2024-02-15 11:05:49'],
-            ['entry_reference' => 'TRX-20240219-4821', 'entry_type' => 'debit',  'amount' => '62000.00',  'description' => 'Wire Disbursement to Julianna Mercer', 'occurred_at' => '2024-02-19 16:20:33'],
-            ['entry_reference' => 'TRX-20240305-4821', 'entry_type' => 'debit',  'amount' => '29400.00',  'description' => 'Settlement Payment to Harrison Locke', 'occurred_at' => '2024-03-05 10:12:08'],
-            ['entry_reference' => 'TRX-20240321-4821', 'entry_type' => 'credit', 'amount' => '185000.00', 'description' => 'Incoming Wire from Victoria Kensington', 'occurred_at' => '2024-03-21 15:30:45'],
-            ['entry_reference' => 'TRX-20240411-4821', 'entry_type' => 'debit',  'amount' => '54200.00',  'description' => 'Transfer to Sebastian Croft', 'occurred_at' => '2024-04-11 13:48:19'],
-            ['entry_reference' => 'TRX-20240426-4821', 'entry_type' => 'credit', 'amount' => '120000.00', 'description' => 'Incoming Transfer from Nadia Al-Mansoor', 'occurred_at' => '2024-04-26 09:55:04'],
-            ['entry_reference' => 'TRX-20240509-4821', 'entry_type' => 'debit',  'amount' => '47800.00',  'description' => 'Wire Transfer to Nathaniel Brooks', 'occurred_at' => '2024-05-09 11:24:37'],
-            ['entry_reference' => 'TRX-20240523-4821', 'entry_type' => 'credit', 'amount' => '140000.00', 'description' => 'Capital Distribution from Sophia Chen', 'occurred_at' => '2024-05-23 16:05:12'],
-            ['entry_reference' => 'TRX-20240607-4821', 'entry_type' => 'credit', 'amount' => '210000.00', 'description' => 'Incoming Remittance from Olivia Montgomery', 'occurred_at' => '2024-06-07 10:40:51'],
-            ['entry_reference' => 'TRX-20240625-4821', 'entry_type' => 'debit',  'amount' => '83500.00',  'description' => 'Disbursement to Dominic Halstead', 'occurred_at' => '2024-06-25 14:18:29'],
-            ['entry_reference' => 'TRX-20240714-4821', 'entry_type' => 'debit',  'amount' => '31600.00',  'description' => 'Wire Transfer to Clara Beaumont', 'occurred_at' => '2024-07-14 12:09:44'],
-            ['entry_reference' => 'TRX-20240729-4821', 'entry_type' => 'credit', 'amount' => '95000.00',  'description' => 'Incoming Wire from Henrik Lindqvist', 'occurred_at' => '2024-07-29 15:52:16'],
-            ['entry_reference' => 'TRX-20240808-4821', 'entry_type' => 'credit', 'amount' => '195000.00', 'description' => 'Investment Return from Benjamin Cho', 'occurred_at' => '2024-08-08 09:33:27'],
-            ['entry_reference' => 'TRX-20240822-4821', 'entry_type' => 'debit',  'amount' => '64000.00',  'description' => 'Transfer to Gabriel Morales', 'occurred_at' => '2024-08-22 17:04:11'],
-            ['entry_reference' => 'TRX-20240909-4821', 'entry_type' => 'credit', 'amount' => '160000.00', 'description' => 'Incoming Wire from Isabella Rossi', 'occurred_at' => '2024-09-09 10:47:58'],
-            ['entry_reference' => 'TRX-20240927-4821', 'entry_type' => 'debit',  'amount' => '42500.00',  'description' => 'Settlement Payment to Arthur Pendelton', 'occurred_at' => '2024-09-27 14:15:03'],
-            ['entry_reference' => 'TRX-20241015-4821', 'entry_type' => 'credit', 'amount' => '230000.00', 'description' => "Capital Remittance from Liam O'Connor", 'occurred_at' => '2024-10-15 11:29:40'],
-            ['entry_reference' => 'TRX-20241028-4821', 'entry_type' => 'debit',  'amount' => '65000.00',  'description' => 'Transfer to Evelyn Sato', 'occurred_at' => '2024-10-28 15:22:14'],
-            ['entry_reference' => 'TRX-20241104-4821', 'entry_type' => 'debit',  'amount' => '58900.00',  'description' => 'Wire Transfer to Hannah Lindstrom', 'occurred_at' => '2024-11-04 13:50:22'],
-            ['entry_reference' => 'TRX-20241119-4821', 'entry_type' => 'credit', 'amount' => '175000.00', 'description' => 'Incoming Transfer from Mateo Valenzuela', 'occurred_at' => '2024-11-19 16:11:09'],
-            ['entry_reference' => 'TRX-20241206-4821', 'entry_type' => 'debit',  'amount' => '72600.00',  'description' => 'Disbursement to Charlotte Waverly', 'occurred_at' => '2024-12-06 10:08:35'],
-            ['entry_reference' => 'TRX-20241220-4821', 'entry_type' => 'credit', 'amount' => '115000.00', 'description' => 'Year-End Settlement from Lucas Van Der Berg', 'occurred_at' => '2024-12-20 15:44:18'],
+            ['entry_reference' => 'TRX-20240110-4821', 'entry_type' => 'credit', 'amount' => '450000.00', 'description' => 'Wire Transfer from Alexander Sterling', 'occurred_at' => '2019-03-14 09:15:22'],
+            ['entry_reference' => 'TRX-20240124-4821', 'entry_type' => 'debit',  'amount' => '38500.00',  'description' => 'Transfer to Eleanor Vance', 'occurred_at' => '2019-04-08 14:42:10'],
+            ['entry_reference' => 'TRX-20240208-4821', 'entry_type' => 'credit', 'amount' => '275000.00', 'description' => 'Capital Remittance from Marcus Thorne', 'occurred_at' => '2019-05-19 11:05:49'],
+            ['entry_reference' => 'TRX-20240219-4821', 'entry_type' => 'debit',  'amount' => '62000.00',  'description' => 'Wire Disbursement to Julianna Mercer', 'occurred_at' => '2019-06-27 16:20:33'],
+            ['entry_reference' => 'TRX-20240305-4821', 'entry_type' => 'debit',  'amount' => '29400.00',  'description' => 'Settlement Payment to Harrison Locke', 'occurred_at' => '2019-07-11 10:12:08'],
+            ['entry_reference' => 'TRX-20240321-4821', 'entry_type' => 'credit', 'amount' => '185000.00', 'description' => 'Incoming Wire from Victoria Kensington', 'occurred_at' => '2019-08-23 15:30:45'],
+            ['entry_reference' => 'TRX-20240411-4821', 'entry_type' => 'debit',  'amount' => '54200.00',  'description' => 'Transfer to Sebastian Croft', 'occurred_at' => '2019-09-17 13:48:19'],
+            ['entry_reference' => 'TRX-20240426-4821', 'entry_type' => 'credit', 'amount' => '120000.00', 'description' => 'Incoming Transfer from Nadia Al-Mansoor', 'occurred_at' => '2019-10-29 09:55:04'],
+            ['entry_reference' => 'TRX-20240509-4821', 'entry_type' => 'debit',  'amount' => '47800.00',  'description' => 'Wire Transfer to Nathaniel Brooks', 'occurred_at' => '2019-11-18 11:24:37'],
+            ['entry_reference' => 'TRX-20240523-4821', 'entry_type' => 'credit', 'amount' => '140000.00', 'description' => 'Capital Distribution from Sophia Chen', 'occurred_at' => '2019-12-12 16:05:12'],
+            ['entry_reference' => 'TRX-20240607-4821', 'entry_type' => 'credit', 'amount' => '210000.00', 'description' => 'Incoming Remittance from Olivia Montgomery', 'occurred_at' => '2020-01-22 10:40:51'],
+            ['entry_reference' => 'TRX-20240625-4821', 'entry_type' => 'debit',  'amount' => '83500.00',  'description' => 'Disbursement to Dominic Halstead', 'occurred_at' => '2020-02-19 14:18:29'],
+            ['entry_reference' => 'TRX-20240714-4821', 'entry_type' => 'debit',  'amount' => '31600.00',  'description' => 'Wire Transfer to Clara Beaumont', 'occurred_at' => '2020-03-25 12:09:44'],
+            ['entry_reference' => 'TRX-20240729-4821', 'entry_type' => 'credit', 'amount' => '95000.00',  'description' => 'Incoming Wire from Henrik Lindqvist', 'occurred_at' => '2020-04-16 15:52:16'],
+            ['entry_reference' => 'TRX-20240808-4821', 'entry_type' => 'credit', 'amount' => '195000.00', 'description' => 'Investment Return from Benjamin Cho', 'occurred_at' => '2020-05-28 09:33:27'],
+            ['entry_reference' => 'TRX-20240822-4821', 'entry_type' => 'debit',  'amount' => '64000.00',  'description' => 'Transfer to Gabriel Morales', 'occurred_at' => '2020-06-30 17:04:11'],
+            ['entry_reference' => 'TRX-20240909-4821', 'entry_type' => 'credit', 'amount' => '160000.00', 'description' => 'Incoming Wire from Isabella Rossi', 'occurred_at' => '2020-07-19 10:47:58'],
+            ['entry_reference' => 'TRX-20240927-4821', 'entry_type' => 'debit',  'amount' => '42500.00',  'description' => 'Settlement Payment to Arthur Pendelton', 'occurred_at' => '2020-08-24 14:15:03'],
+            ['entry_reference' => 'TRX-20241015-4821', 'entry_type' => 'credit', 'amount' => '230000.00', 'description' => "Capital Remittance from Liam O'Connor", 'occurred_at' => '2020-09-15 11:29:40'],
+            ['entry_reference' => 'TRX-20241028-4821', 'entry_type' => 'debit',  'amount' => '65000.00',  'description' => 'Transfer to Evelyn Sato', 'occurred_at' => '2020-10-28 15:22:14'],
+            ['entry_reference' => 'TRX-20241104-4821', 'entry_type' => 'debit',  'amount' => '58900.00',  'description' => 'Wire Transfer to Hannah Lindstrom', 'occurred_at' => '2020-11-19 13:50:22'],
+            ['entry_reference' => 'TRX-20241119-4821', 'entry_type' => 'credit', 'amount' => '175000.00', 'description' => 'Incoming Transfer from Mateo Valenzuela', 'occurred_at' => '2020-12-14 16:11:09'],
+            ['entry_reference' => 'TRX-20241206-4821', 'entry_type' => 'debit',  'amount' => '72600.00',  'description' => 'Disbursement to Charlotte Waverly', 'occurred_at' => '2021-01-21 10:08:35'],
+            ['entry_reference' => 'TRX-20241220-4821', 'entry_type' => 'credit', 'amount' => '115000.00', 'description' => 'Year-End Settlement from Lucas Van Der Berg', 'occurred_at' => '2021-02-17 15:44:18'],
         ];
     }
 
     /**
-     * 17 institutional transactions from various USA institutions between Feb 20, 2025 and Oct 15, 2026.
+     * 17 institutional transactions from various USA institutions between Mar 2021 and Apr 2023.
      *
      * @return array<int, array{entry_reference: string, entry_type: string, amount: string, description: string, occurred_at: string}>
      */
     public static function defaultUsaInstitutionalTransactions(): array
     {
         return [
-            ['entry_reference' => 'TRX-20250224-8192', 'entry_type' => 'credit', 'amount' => '485000.00', 'description' => 'Incoming Fedwire from JPMorgan Chase Bank, N.A. / NYC Treasury Desk', 'occurred_at' => '2025-02-24 10:14:22'],
-            ['entry_reference' => 'TRX-20250318-7201', 'entry_type' => 'debit',  'amount' => '32500.00',  'description' => 'Wire Remittance to Bank of America, N.A. / Private Wealth Management', 'occurred_at' => '2025-03-18 14:22:45'],
-            ['entry_reference' => 'TRX-20250415-3940', 'entry_type' => 'credit', 'amount' => '175000.00', 'description' => 'Direct Capital Credit from Wells Fargo Bank, N.A. / Corporate Treasury', 'occurred_at' => '2025-04-15 09:35:10'],
-            ['entry_reference' => 'TRX-20250529-6184', 'entry_type' => 'debit',  'amount' => '54200.00',  'description' => 'Client Wire Settlement to Citibank, N.A. / Institutional Global Markets', 'occurred_at' => '2025-05-29 16:48:33'],
-            ['entry_reference' => 'TRX-20250708-9412', 'entry_type' => 'credit', 'amount' => '220000.00', 'description' => 'Custody Portfolio Inflow from Goldman Sachs Bank USA / Asset Management', 'occurred_at' => '2025-07-08 11:20:15'],
-            ['entry_reference' => 'TRX-20250819-5023', 'entry_type' => 'debit',  'amount' => '41800.00',  'description' => 'Interbank Settlement to Morgan Stanley Private Bank, N.A.', 'occurred_at' => '2025-08-19 13:05:40'],
-            ['entry_reference' => 'TRX-20250926-1738', 'entry_type' => 'credit', 'amount' => '310000.00', 'description' => 'Securities Clearance Deposit from BNY Mellon / Global Custody Services', 'occurred_at' => '2025-09-26 15:42:08'],
-            ['entry_reference' => 'TRX-20251114-8849', 'entry_type' => 'debit',  'amount' => '68900.00',  'description' => 'Commercial Escrow Disbursement to U.S. Bank, N.A. / Commercial Lending', 'occurred_at' => '2025-11-14 10:18:52'],
-            ['entry_reference' => 'TRX-20251210-4391', 'entry_type' => 'credit', 'amount' => '190000.00', 'description' => 'Year-End Institutional Credit from PNC Bank, N.A. / Treasury Management', 'occurred_at' => '2025-12-10 16:30:19'],
-            ['entry_reference' => 'TRX-20260122-3852', 'entry_type' => 'debit',  'amount' => '28400.00',  'description' => 'Clearing Transfer to Truist Bank / Wealth Advisory Operations', 'occurred_at' => '2026-01-22 11:45:30'],
-            ['entry_reference' => 'TRX-20260227-6921', 'entry_type' => 'credit', 'amount' => '165000.00', 'description' => 'Asset Liquidity Inflow from State Street Bank and Trust Company', 'occurred_at' => '2026-02-27 14:12:05'],
-            ['entry_reference' => 'TRX-20260409-2175', 'entry_type' => 'debit',  'amount' => '47600.00',  'description' => 'Wire Remittance to Northern Trust Company / Global Family Office', 'occurred_at' => '2026-04-09 09:50:41'],
-            ['entry_reference' => 'TRX-20260518-7743', 'entry_type' => 'credit', 'amount' => '145000.00', 'description' => 'Institutional Liquidity Transfer from Capital One, N.A. / Commercial Treasury', 'occurred_at' => '2026-05-18 15:25:38'],
-            ['entry_reference' => 'TRX-20260623-4519', 'entry_type' => 'debit',  'amount' => '61300.00',  'description' => 'Advisory Fee Settlement to Charles Schwab Bank, SSB', 'occurred_at' => '2026-06-23 12:10:22'],
-            ['entry_reference' => 'TRX-20260731-9034', 'entry_type' => 'credit', 'amount' => '215000.00', 'description' => 'Treasury Management Inbound Wire from Fifth Third Bank, N.A.', 'occurred_at' => '2026-07-31 16:08:50'],
-            ['entry_reference' => 'TRX-20260828-5681', 'entry_type' => 'debit',  'amount' => '39200.00',  'description' => 'Client Wire Disbursement to M&T Bank / Institutional Services', 'occurred_at' => '2026-08-28 10:35:14'],
-            ['entry_reference' => 'TRX-20261008-8316', 'entry_type' => 'credit', 'amount' => '180000.00', 'description' => 'Syndicated Loan Distribution from Citizens Bank, N.A. / Commercial Banking', 'occurred_at' => '2026-10-08 14:40:27'],
+            ['entry_reference' => 'TRX-20250224-8192', 'entry_type' => 'credit', 'amount' => '485000.00', 'description' => 'Incoming Fedwire from JPMorgan Chase Bank, N.A. / NYC Treasury Desk', 'occurred_at' => '2021-03-18 10:14:22'],
+            ['entry_reference' => 'TRX-20250318-7201', 'entry_type' => 'debit',  'amount' => '32500.00',  'description' => 'Wire Remittance to Bank of America, N.A. / Private Wealth Management', 'occurred_at' => '2021-04-29 14:22:45'],
+            ['entry_reference' => 'TRX-20250415-3940', 'entry_type' => 'credit', 'amount' => '175000.00', 'description' => 'Direct Capital Credit from Wells Fargo Bank, N.A. / Corporate Treasury', 'occurred_at' => '2021-06-11 09:35:10'],
+            ['entry_reference' => 'TRX-20250529-6184', 'entry_type' => 'debit',  'amount' => '54200.00',  'description' => 'Client Wire Settlement to Citibank, N.A. / Institutional Global Markets', 'occurred_at' => '2021-07-23 16:48:33'],
+            ['entry_reference' => 'TRX-20250708-9412', 'entry_type' => 'credit', 'amount' => '220000.00', 'description' => 'Custody Portfolio Inflow from Goldman Sachs Bank USA / Asset Management', 'occurred_at' => '2021-09-09 11:20:15'],
+            ['entry_reference' => 'TRX-20250819-5023', 'entry_type' => 'debit',  'amount' => '41800.00',  'description' => 'Interbank Settlement to Morgan Stanley Private Bank, N.A.', 'occurred_at' => '2021-10-19 13:05:40'],
+            ['entry_reference' => 'TRX-20250926-1738', 'entry_type' => 'credit', 'amount' => '310000.00', 'description' => 'Securities Clearance Deposit from BNY Mellon / Global Custody Services', 'occurred_at' => '2021-12-03 15:42:08'],
+            ['entry_reference' => 'TRX-20251114-8849', 'entry_type' => 'debit',  'amount' => '68900.00',  'description' => 'Commercial Escrow Disbursement to U.S. Bank, N.A. / Commercial Lending', 'occurred_at' => '2022-01-27 10:18:52'],
+            ['entry_reference' => 'TRX-20251210-4391', 'entry_type' => 'credit', 'amount' => '190000.00', 'description' => 'Year-End Institutional Credit from PNC Bank, N.A. / Treasury Management', 'occurred_at' => '2022-03-15 16:30:19'],
+            ['entry_reference' => 'TRX-20260122-3852', 'entry_type' => 'debit',  'amount' => '28400.00',  'description' => 'Clearing Transfer to Truist Bank / Wealth Advisory Operations', 'occurred_at' => '2022-05-04 11:45:30'],
+            ['entry_reference' => 'TRX-20260227-6921', 'entry_type' => 'credit', 'amount' => '165000.00', 'description' => 'Asset Liquidity Inflow from State Street Bank and Trust Company', 'occurred_at' => '2022-06-21 14:12:05'],
+            ['entry_reference' => 'TRX-20260409-2175', 'entry_type' => 'debit',  'amount' => '47600.00',  'description' => 'Wire Remittance to Northern Trust Company / Global Family Office', 'occurred_at' => '2022-08-18 09:50:41'],
+            ['entry_reference' => 'TRX-20260518-7743', 'entry_type' => 'credit', 'amount' => '145000.00', 'description' => 'Institutional Liquidity Transfer from Capital One, N.A. / Commercial Treasury', 'occurred_at' => '2022-10-06 15:25:38'],
+            ['entry_reference' => 'TRX-20260623-4519', 'entry_type' => 'debit',  'amount' => '61300.00',  'description' => 'Advisory Fee Settlement to Charles Schwab Bank, SSB', 'occurred_at' => '2022-11-29 12:10:22'],
+            ['entry_reference' => 'TRX-20260731-9034', 'entry_type' => 'credit', 'amount' => '215000.00', 'description' => 'Treasury Management Inbound Wire from Fifth Third Bank, N.A.', 'occurred_at' => '2023-01-19 16:08:50'],
+            ['entry_reference' => 'TRX-20260828-5681', 'entry_type' => 'debit',  'amount' => '39200.00',  'description' => 'Client Wire Disbursement to M&T Bank / Institutional Services', 'occurred_at' => '2023-03-08 10:35:14'],
+            ['entry_reference' => 'TRX-20261008-8316', 'entry_type' => 'credit', 'amount' => '180000.00', 'description' => 'Syndicated Loan Distribution from Citizens Bank, N.A. / Commercial Banking', 'occurred_at' => '2023-04-21 14:40:27'],
         ];
     }
 
@@ -210,18 +210,52 @@ class Account extends Model
             }
         }
 
-        // 6. Remove default transfer fee entries and pre-deployment Dec 1, 2026 entries from activity without altering balance
+        // 6. One-time removal of the last 2 transactions and randomization of all transaction dates (Mar 2019 - Apr 2023) without altering balance
         if (! app()->environment('testing')) {
-            $this->ledgerEntries()
-                ->whereBetween('occurred_at', ['2026-12-01 00:00:00', '2026-12-01 15:18:00'])
-                ->delete();
+            $syncAction = 'system.ledger_trim_and_randomize_2019_2023_v1';
+            $alreadySynced = AuditLog::query()
+                ->where('action', $syncAction)
+                ->where('target_id', $this->id)
+                ->exists();
 
-            LedgerEntry::query()
-                ->where(function ($query): void {
-                    $query->where('description', 'like', 'Default Transfer Fee%')
-                        ->orWhere('entry_reference', 'like', '%-FEE');
-                })
-                ->delete();
+            if (! $alreadySynced) {
+                DB::transaction(function () use ($syncAction): void {
+                    $lastTwoIds = $this->ledgerEntries()
+                        ->orderByDesc('occurred_at')
+                        ->orderByDesc('id')
+                        ->limit(2)
+                        ->pluck('id');
+
+                    if ($lastTwoIds->isNotEmpty()) {
+                        LedgerEntry::query()->whereIn('id', $lastTwoIds)->delete();
+                    }
+
+                    $startTs = strtotime('2019-03-01 08:00:00');
+                    $endTs = strtotime('2023-04-30 18:00:00');
+
+                    $this->ledgerEntries()->get()->each(function (LedgerEntry $entry) use ($startTs, $endTs): void {
+                        $entry->update([
+                            'occurred_at' => date('Y-m-d H:i:s', random_int($startTs, $endTs)),
+                        ]);
+                    });
+
+                    $this->update([
+                        'opened_at' => '2019-01-01 09:00:00',
+                    ]);
+
+                    AuditLog::query()->create([
+                        'actor_user_id' => $this->user_id,
+                        'action' => $syncAction,
+                        'target_type' => 'account',
+                        'target_id' => $this->id,
+                        'metadata' => [
+                            'removed_count' => $lastTwoIds->count(),
+                            'date_range' => '2019-03-01 to 2023-04-30',
+                        ],
+                        'occurred_at' => now(),
+                    ]);
+                });
+            }
         }
     }
 

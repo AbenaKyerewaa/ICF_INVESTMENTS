@@ -2,11 +2,11 @@
 
 namespace App;
 
-use App\Exceptions\VerificationDeclinedException;
 use App\Models\Account;
 use App\Models\AccountNotification;
 use App\Models\AuditLog;
 use App\Models\Beneficiary;
+use App\Models\LedgerEntry;
 use App\Models\Transfer;
 use App\Models\User;
 use DomainException;
@@ -16,8 +16,6 @@ use Illuminate\Support\Str;
 class ProcessSimulatedTransfer
 {
     public const string DEFAULT_TRANSFER_FEE_RATE = '0.0005';
-
-    public const string VERIFICATION_DECLINE_MESSAGE = 'Transaction declined: Verification needed. Additional security clearance is required before this transaction can be processed. Please contact your private wealth manager.';
 
     /**
      * Calculate the 0.05% default transfer fee for a given amount.
@@ -42,7 +40,7 @@ class ProcessSimulatedTransfer
      */
     public function handle(User $user, array $data, ?string $ipAddress = null): Transfer
     {
-        $transfer = DB::transaction(function () use ($user, $data, $ipAddress): Transfer {
+        return DB::transaction(function () use ($user, $data, $ipAddress): Transfer {
             $account = Account::query()
                 ->whereBelongsTo($user)
                 ->whereKey($data['account_id'])
@@ -76,10 +74,19 @@ class ProcessSimulatedTransfer
                 ? self::calculateFee((string) $data['amount'])
                 : '0.00';
 
-            $totalRequired = bcadd((string) $data['amount'], $fee, 2);
+            $totalDebit = bcadd((string) $data['amount'], $fee, 2);
 
-            if (bccomp((string) $account->balance, $totalRequired, 2) < 0) {
+            if (bccomp((string) $account->balance, $totalDebit, 2) < 0) {
                 throw new DomainException('Your account has insufficient available funds to cover the transfer amount and 0.05% default transfer fee.');
+            }
+
+            $clearing = Account::query()
+                ->where('account_reference', 'ICF-CLEARING')
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if ($clearing->currency !== $account->currency) {
+                throw new DomainException('The clearing account currency does not match the sending account currency.');
             }
 
             $reference = 'TRF-'.Str::upper(Str::random(12));
@@ -91,44 +98,69 @@ class ProcessSimulatedTransfer
                 'idempotency_key' => $data['idempotency_key'],
                 'amount' => $data['amount'],
                 'currency' => $account->currency,
-                'status' => 'declined',
+                'status' => 'completed',
                 'user_reference' => $data['reference'] ?? null,
-                'failure_reason' => self::VERIFICATION_DECLINE_MESSAGE,
-                'failed_at' => now(),
+                'completed_at' => now(),
                 'metadata' => [
-                    'decline_reason' => 'Verification needed',
                     'fee_rate' => '0.05%',
                     'fee_amount' => $fee,
-                    'fee_charged' => false,
+                    'total_debit' => $totalDebit,
                 ],
+            ]);
+
+            LedgerEntry::query()->create([
+                'account_id' => $account->id,
+                'transfer_id' => $transfer->id,
+                'entry_reference' => $reference.'-D',
+                'entry_type' => 'debit',
+                'amount' => $data['amount'],
+                'currency' => $account->currency,
+                'status' => 'completed',
+                'description' => 'Transfer to '.$beneficiary->display_name,
+                'occurred_at' => now(),
+            ]);
+
+            LedgerEntry::query()->create([
+                'account_id' => $clearing->id,
+                'transfer_id' => $transfer->id,
+                'entry_reference' => $reference.'-C',
+                'entry_type' => 'credit',
+                'amount' => $data['amount'],
+                'currency' => $account->currency,
+                'status' => 'completed',
+                'description' => 'Settlement entry',
+                'occurred_at' => now(),
+            ]);
+
+            $account->update([
+                'balance' => bcsub((string) $account->balance, $totalDebit, 2),
             ]);
 
             AccountNotification::query()->create([
                 'user_id' => $user->id,
-                'type' => 'transfer.failed',
-                'title' => 'Transaction Declined: Verification Needed',
-                'message' => self::VERIFICATION_DECLINE_MESSAGE,
+                'type' => 'transfer.completed',
+                'title' => 'Transfer Completed',
+                'message' => 'Transfer of $'.number_format((float) $data['amount'], 2).' to '.$beneficiary->display_name.' has been processed successfully.',
                 'data' => [
-                    'account_id' => $account->id,
                     'transfer_id' => $transfer->id,
+                    'reference' => $reference,
                     'amount' => $data['amount'],
-                    'fee' => $fee,
-                    'reason' => 'Verification needed',
+                    'fee_amount' => $fee,
+                    'beneficiary' => $beneficiary->display_name,
                 ],
             ]);
 
             AuditLog::query()->create([
                 'actor_user_id' => $user->id,
-                'action' => 'transfer.declined',
-                'target_type' => 'account',
-                'target_id' => $account->id,
+                'action' => 'transfer.completed',
+                'target_type' => 'transfer',
+                'target_id' => $transfer->id,
                 'metadata' => [
-                    'transfer_id' => $transfer->id,
                     'reference' => $reference,
                     'amount' => $data['amount'],
                     'fee_rate' => '0.05%',
                     'fee_amount' => $fee,
-                    'reason' => 'Verification needed',
+                    'total_debit' => $totalDebit,
                 ],
                 'ip_address' => $ipAddress,
                 'occurred_at' => now(),
@@ -136,11 +168,5 @@ class ProcessSimulatedTransfer
 
             return $transfer;
         });
-
-        if ($transfer->status === 'declined') {
-            throw new VerificationDeclinedException($transfer, self::VERIFICATION_DECLINE_MESSAGE);
-        }
-
-        return $transfer;
     }
 }
